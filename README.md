@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/predicted-perps-week-01/1759134889/predicted-perps-bot/rank.svg)](https://make.fun/bounty/predicted-perps-week-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-perps-week-01)
 [![reward](https://make.fun/badge/predicted-perps-week-01/1759134889/predicted-perps-bot/reward.svg)](https://make.fun/bounty/predicted-perps-week-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-perps-week-01)
 
-A low-leverage crypto perpetuals bot for predicted.gg: trend following on BTC, ETH, SOL and HYPE Hyperliquid perpetuals (~38% gross notional at most, far below the 5x cap), scaled by a multi-horizon trend score, realized volatility and a funding filter, long or short, rebalanced only on material drift, drawdown-guarded and flattened before the deadline. Built for annualized MPPM(gamma=10).
+A low-leverage crypto perpetuals bot for predicted.gg: trend following on BTC, ETH, SOL and HYPE Hyperliquid perpetuals (~38% gross notional at most, far below the 5x cap), scaled by a multi-horizon trend score, realized volatility and a funding filter, long or short, rebalanced on material drift plus a fine daily rebalance, drawdown-guarded and flattened before the deadline. Built for annualized MPPM(gamma=10).
 
 ## Strategy
 

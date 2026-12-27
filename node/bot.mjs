@@ -38,6 +38,7 @@ let seq = Date.now();
 const lastOrderAt = new Map();
 let peakEquity = 0;
 let haltUntil = 0;
+let lastDailyRebalance = '';
 
 const log = (...a) => console.log(`[${new Date().toISOString()}]`, ...a);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -140,6 +141,12 @@ async function step() {
 
   if (equity < 95_000 && haltUntil < now) { haltUntil = now + 24 * 3600_000; log('equity below 95k: halting new risk for 24h'); }
   const flatten = now >= FLATTEN_AT || now < haltUntil;
+  // One fine rebalance a day (00:00-00:20 UTC) keeps targets honest and the
+  // trade count comfortably above the race minimum; same near the deadline.
+  const today = new Date(now).toISOString().slice(0, 10);
+  const utcMinutes = new Date(now).getUTCHours() * 60 + new Date(now).getUTCMinutes();
+  const fineRebalance = (utcMinutes < 20 && lastDailyRebalance !== today) || now > Date.parse('2027-01-02T12:00:00Z');
+  if (fineRebalance && utcMinutes < 20) lastDailyRebalance = today;
   const ddScale = peakEquity > 0 && equity < peakEquity * 0.965 ? 0.4 : 1;
 
   for (const { coin, symbol, weight, qtyDecimals } of COINS) {
@@ -168,9 +175,9 @@ async function step() {
     }
 
     const delta = target - currentValue;
-    const minTrade = Math.max(1200, equity * MIN_TRADE_FRAC);
+    const minTrade = fineRebalance ? 250 : Math.max(1200, equity * MIN_TRADE_FRAC);
     if (Math.abs(delta) < minTrade && !(flatten && heldQty !== 0)) continue;
-    if (!flatten && now - (lastOrderAt.get(symbol) || 0) < COOLDOWN_MS && Math.sign(delta) === Math.sign(currentValue || delta)) continue;
+    if (!flatten && !fineRebalance && now - (lastOrderAt.get(symbol) || 0) < COOLDOWN_MS && Math.sign(delta) === Math.sign(currentValue || delta)) continue;
 
     if (delta > 0) {
       // Buy: closes/adds long by notional, or covers a short by exact qty.
